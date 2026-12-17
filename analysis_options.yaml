@@ -1,0 +1,4 @@
+# Minimal on purpose (no flutter_lints dependency needed).
+linter:
+  rules:
+    - avoid_print

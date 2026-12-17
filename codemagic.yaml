@@ -1,0 +1,36 @@
+workflows:
+  android-release:
+    name: Android release APK
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    scripts:
+      - name: Regenerate Android platform
+        script: flutter create --platforms=android --project-name sandouq_app .
+      - name: Set app name (the name shown under the icon)
+        script: |
+          set -e
+          APP_NAME="إدارة العمال"   # <-- change the name here
+          sed -i.bak -E "s/android:label=\"[^\"]*\"/android:label=\"$APP_NAME\"/" android/app/src/main/AndroidManifest.xml
+          grep -n 'android:label' android/app/src/main/AndroidManifest.xml
+      - name: Set Android compile SDK
+        script: |
+          set -e
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i.bak -E 's/^[[:space:]]*compileSdk[^=]*=[[:space:]]*.*/    compileSdk = 36/' android/app/build.gradle.kts
+            grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i.bak -E 's/^[[:space:]]*compileSdk(Version)?[[:space:]]+.*$/    compileSdkVersion 36/' android/app/build.gradle
+            grep -q 'compileSdkVersion 36' android/app/build.gradle
+          else
+            echo "Android Gradle build file not found"
+            exit 1
+          fi
+      - name: Install Flutter packages
+        script: flutter pub get
+      - name: Analyze code
+        script: flutter analyze lib --no-fatal-infos --no-fatal-warnings
+      - name: Build Android APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
