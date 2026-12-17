@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/date_format.dart';
 import '../../core/money.dart';
 import '../../data/models/daily_entry.dart';
 import '../../data/models/worker.dart';
@@ -57,7 +57,7 @@ class _WorkerDetailScreenState extends State<WorkerDetailScreen> {
     return parts.join(' + ');
   }
 
-  String _dayLabel(DateTime d) => DateFormat('EEEE d MMMM yyyy', 'ar').format(d);
+  String _dayLabel(DateTime d) => formatArabicDate(d);
 
   Future<bool> _confirm(String title, String body, String okLabel) async {
     final ok = await showDialog<bool>(
