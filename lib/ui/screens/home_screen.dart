@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/date_format.dart';
 import '../../core/money.dart';
 import '../../data/models/worker.dart';
 import '../../providers/daily_provider.dart';
@@ -239,7 +239,7 @@ class _DateBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final daily = context.watch<DailyProvider>();
-    final label = DateFormat('EEEE d MMMM yyyy', 'ar').format(daily.date);
+    final label = formatArabicDate(daily.date);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
