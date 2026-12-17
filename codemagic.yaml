@@ -10,7 +10,7 @@ workflows:
       - name: Set app name (the name shown under the icon)
         script: |
           set -e
-          APP_NAME="إدارة العمال"   # <-- change the name here
+          APP_NAME="JNAYNI"   # <-- change the name here
           sed -i.bak -E "s/android:label=\"[^\"]*\"/android:label=\"$APP_NAME\"/" android/app/src/main/AndroidManifest.xml
           grep -n 'android:label' android/app/src/main/AndroidManifest.xml
       - name: Set Android compile SDK
