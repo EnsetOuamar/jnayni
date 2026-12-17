@@ -15,7 +15,7 @@ class DailyProvider extends ChangeNotifier {
   DateTime _date = _today();
   int _priceCents = 0;
   final Map<int, int> _boxes = {}; // workerId -> boxes
-  final Map<int, int> _loading = {}; // workerId -> loading amount (cents)
+  final Map<int, int> _loadingByWorker = {}; // workerId -> loading amount (cents)
   Set<int> _paid = {}; // workers already paid for this day
   bool _dirty = false;
   bool _loading = true;
@@ -37,8 +37,9 @@ class DailyProvider extends ChangeNotifier {
 
   bool isPaid(int workerId) => _paid.contains(workerId);
   int boxesOf(int workerId) => _boxes[workerId] ?? 0;
-  int loadingOf(int workerId) => _loading[workerId] ?? 0;
-  int get totalLoadingCents => _loading.values.fold(0, (a, b) => a + b);
+  int loadingOf(int workerId) => _loadingByWorker[workerId] ?? 0;
+  int get totalLoadingCents =>
+      _loadingByWorker.values.fold(0, (a, b) => a + b);
   int get totalBoxes => _boxes.values.fold(0, (a, b) => a + b);
   int get totalEarningsCents => totalBoxes * _priceCents + totalLoadingCents;
 
@@ -51,7 +52,7 @@ class DailyProvider extends ChangeNotifier {
       ..clear()
       ..addEntries(rows.map((e) => MapEntry(e.workerId, e.boxes)));
     _paid = rows.where((e) => e.isPaid).map((e) => e.workerId).toSet();
-    _loading
+    _loadingByWorker
       ..clear()
       ..addEntries(rows.map((e) => MapEntry(e.workerId, e.loadingCents)));
     _locked = rows.isNotEmpty;
@@ -78,9 +79,9 @@ class DailyProvider extends ChangeNotifier {
   /// gets [cents]; everyone else gets 0. Paid workers are left untouched.
   void applyLoading(Set<int> ids, int cents) {
     if (_locked) return;
-    for (final id in {..._loading.keys, ...ids}) {
+    for (final id in {..._loadingByWorker.keys, ...ids}) {
       if (_paid.contains(id)) continue;
-      _loading[id] = ids.contains(id) ? cents : 0;
+      _loadingByWorker[id] = ids.contains(id) ? cents : 0;
     }
     _dirty = true;
     notifyListeners();
@@ -92,7 +93,7 @@ class DailyProvider extends ChangeNotifier {
   }
 
   Future<void> save() async {
-    await _entries.saveDay(_date, Map.of(_boxes), Map.of(_loading));
+    await _entries.saveDay(_date, Map.of(_boxes), Map.of(_loadingByWorker));
     _dirty = false;
     _locked = true;
     await refreshPaid();
